@@ -6,9 +6,10 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Image,
+  Alert,
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
-import { Alert } from "react-native";
 import { Colors } from "../constants/colors";
 import { useMedicines } from "../context/MedicineContext";
 
@@ -43,24 +44,53 @@ export const DashboardScreen = ({ navigation }) => {
 
         {medicines.map((medicine) => (
           <View style={styles.reminderCard} key={medicine.id}>
-            <View style={styles.medicineIcon}>
-              <MaterialIcons
-                name="medication"
-                size={25}
-                color={Colors.primary}
+            {medicine.imageUri ? (
+              <Image
+                source={{ uri: medicine.imageUri }}
+                style={styles.medicineImage}
+                resizeMode="cover"
               />
-            </View>
+            ) : (
+              <View style={styles.medicinePlaceholder}>
+                <MaterialIcons
+                  name="medication"
+                  size={30}
+                  color={Colors.primary}
+                />
+              </View>
+            )}
             <View style={styles.medicineInfo}>
               <Text style={styles.medicineName}>{medicine.name}</Text>
               <Text style={styles.medicineDose}>{medicine.dosage}</Text>
             </View>
             <View style={styles.timeContainer}>
-              <Text style={styles.time}>{medicine.time}</Text>
+              <Text style={styles.time}>
+                {medicine.time ? medicine.time : "Time not set"}
+              </Text>
               <View style={styles.iconRow}>
-                <TouchableOpacity onPress={() => navigation.navigate('EditMedicine', { medicineId: medicine.id })} style={styles.iconButton}>
+                <TouchableOpacity
+                  onPress={() =>
+                    navigation.navigate("EditMedicine", {
+                      medicineId: medicine.id,
+                    })
+                  }
+                  style={styles.iconButton}
+                >
                   <MaterialIcons name="edit" size={20} color={Colors.primary} />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => Alert.alert('Delete', 'Delete this medicine?', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteMedicine(medicine.id) }])} style={styles.iconButton}>
+                <TouchableOpacity
+                  onPress={() =>
+                    Alert.alert("Delete", "Delete this medicine?", [
+                      { text: "Cancel", style: "cancel" },
+                      {
+                        text: "Delete",
+                        style: "destructive",
+                        onPress: () => deleteMedicine(medicine.id),
+                      },
+                    ])
+                  }
+                  style={styles.iconButton}
+                >
                   <MaterialIcons name="delete" size={20} color={Colors.primary} />
                 </TouchableOpacity>
               </View>
@@ -121,20 +151,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.secondary,
   },
-  medicineIcon: {
-    height: 46,
-    width: 46,
-    borderRadius: 14,
-    backgroundColor: Colors.secondary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   medicineInfo: { flex: 1, marginLeft: 13 },
   medicineName: { fontSize: 16, fontWeight: "600", color: Colors.text },
   medicineDose: { fontSize: 13, color: Colors.secondaryText, marginTop: 4 },
   time: { fontSize: 13, fontWeight: "600", color: Colors.primary },
-  timeContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  iconRow: { flexDirection: 'row', alignItems: 'center' },
+  timeContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  iconRow: { flexDirection: "row", alignItems: "center" },
   iconButton: { marginLeft: 8 },
   addButton: {
     backgroundColor: Colors.primary,
@@ -150,5 +176,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
     marginLeft: 8,
+  },
+  medicineImage: {
+    width: 65,
+    height: 65,
+    borderRadius: 12,
+  },
+  medicinePlaceholder: {
+    width: 65,
+    height: 65,
+    borderRadius: 12,
+    backgroundColor: Colors.secondary,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

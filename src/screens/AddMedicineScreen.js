@@ -10,7 +10,10 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Image,
+  Button,
 } from "react-native";
+import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { MaterialIcons } from "@expo/vector-icons";
 import { Colors } from "../constants/colors";
@@ -26,6 +29,7 @@ export const AddMedicineScreen = ({ navigation }) => {
   const [time, setTime] = useState(new Date());
   const [date, setDate] = useState(new Date());
   const [notes, setNotes] = useState("");
+  const [imageUri, setImageUri] = useState(null);
   const [showTime, setShowTime] = useState(false);
   const [showDate, setShowDate] = useState(false);
   const [errors, setErrors] = useState({});
@@ -38,19 +42,37 @@ export const AddMedicineScreen = ({ navigation }) => {
 
   const validate = () => {
     const nextErrors = {};
-
     if (!name.trim()) nextErrors.name = "Medicine name is required";
     if (!dosage.trim()) nextErrors.dosage = "Dosage is required";
     if (!type) nextErrors.type = "Select medicine type";
     if (!frequency) nextErrors.frequency = "Select frequency";
-
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
 
+  const pickImage = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert(
+        "Permission required",
+        "We need permission to access your photo library."
+      );
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality: 0.7,
+    });
+    if (!result.canceled) {
+      setImageUri(result.assets[0].uri);
+    }
+  };
+
+  const removeImage = () => setImageUri(null);
+
   const handleSave = () => {
     if (!validate()) return;
-
     addMedicine({
       name: name.trim(),
       dosage: dosage.trim(),
@@ -59,8 +81,8 @@ export const AddMedicineScreen = ({ navigation }) => {
       time: formatTime(time),
       date: date.toISOString().slice(0, 10),
       notes: notes.trim(),
+      imageUri,
     });
-
     Alert.alert("Success", "Medicine added successfully!", [
       {
         text: "OK",
@@ -188,9 +210,7 @@ export const AddMedicineScreen = ({ navigation }) => {
               onPress={() => setShowDate(true)}
             >
               <MaterialIcons name="calendar-today" size={21} color={Colors.primary} />
-              <Text style={styles.pickerText}>
-                {date.toLocaleDateString()}
-              </Text>
+              <Text style={styles.pickerText}>{date.toLocaleDateString()}</Text>
             </TouchableOpacity>
             {showDate && (
               <DateTimePicker
@@ -212,6 +232,17 @@ export const AddMedicineScreen = ({ navigation }) => {
             "Add any additional notes",
             null,
             { multiline: true, numberOfLines: 3 }
+          )}
+
+          {/* Image Picker Section */}
+          <Button title="Select Image" onPress={pickImage} color={Colors.lavender} />
+          {imageUri && (
+            <View style={styles.imageWrapper}>
+              <Image source={{ uri: imageUri }} style={styles.image} />
+              <TouchableOpacity onPress={removeImage} style={styles.removeBtn}>
+                <Text style={styles.removeBtnText}>✕</Text>
+              </TouchableOpacity>
+            </View>
           )}
 
           <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
@@ -288,4 +319,26 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   saveText: { color: Colors.white, fontSize: 16, fontWeight: "700" },
+  imageWrapper: {
+    position: "relative",
+    alignSelf: "center",
+    marginVertical: 12,
+  },
+  image: {
+    width: 120,
+    height: 120,
+    borderRadius: 12,
+  },
+  removeBtn: {
+    position: "absolute",
+    top: -8,
+    right: -8,
+    backgroundColor: Colors.red,
+    borderRadius: 12,
+    width: 24,
+    height: 24,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  removeBtnText: { color: "#fff", fontWeight: "bold" },
 });
