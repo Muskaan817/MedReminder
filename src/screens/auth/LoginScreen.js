@@ -1,5 +1,5 @@
 // src/screens/auth/LoginScreen.js
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { SafeAreaView, View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -12,7 +12,24 @@ export const LoginScreen = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [errors, setErrors] = useState({});
+
+  // Load remembered email on mount
+  useEffect(() => {
+    const loadRemembered = async () => {
+      try {
+        const saved = await AsyncStorage.getItem("rememberedEmail");
+        if (saved) {
+          setEmail(saved);
+          setRememberMe(true);
+        }
+      } catch (e) {
+        console.warn("Failed to load remembered email", e);
+      }
+    };
+    loadRemembered();
+  }, []);
 
   const validate = () => {
     const newErrors = {};
@@ -23,15 +40,21 @@ export const LoginScreen = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-const handleLogin = async () => {
-  if (!validate()) return;
-  try {
-    await AsyncStorage.setItem("userLoggedIn", "true");
-    navigation.replace("Dashboard");
-  } catch (e) {
-    console.warn("Login navigation error:", e);
-  }
-};
+  const handleLogin = async () => {
+    if (!validate()) return;
+    try {
+      // Remember me handling
+      if (rememberMe) {
+        await AsyncStorage.setItem("rememberedEmail", email);
+      } else {
+        await AsyncStorage.removeItem("rememberedEmail");
+      }
+      await AsyncStorage.setItem("userLoggedIn", "true");
+      navigation.replace("Dashboard");
+    } catch (e) {
+      console.warn("Login navigation error:", e);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -41,17 +64,37 @@ const handleLogin = async () => {
           <Text style={styles.title}>Welcome back</Text>
         </View>
         <View style={styles.form}>
-          <TextInput style={styles.input} placeholder="Email" placeholderTextColor={Colors.secondaryText} keyboardType="email-address" autoCapitalize="none" value={email} onChangeText={setEmail} />
+          <TextInput
+            style={styles.input}
+            placeholder="Email"
+            placeholderTextColor={Colors.secondaryText}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            value={email}
+            onChangeText={setEmail}
+          />
           {errors.email && <Text style={styles.error}>{errors.email}</Text>}
           <View style={styles.passwordContainer}>
-            <TextInput style={styles.inputPassword} placeholder="Password" placeholderTextColor={Colors.secondaryText} secureTextEntry={!showPassword} value={password} onChangeText={setPassword} />
+            <TextInput
+              style={styles.inputPassword}
+              placeholder="Password"
+              placeholderTextColor={Colors.secondaryText}
+              secureTextEntry={!showPassword}
+              value={password}
+              onChangeText={setPassword}
+            />
             <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
               <MaterialIcons name={showPassword ? "visibility" : "visibility-off"} size={24} color={Colors.secondaryText} />
             </TouchableOpacity>
           </View>
           {errors.password && <Text style={styles.error}>{errors.password}</Text>}
           <View style={styles.rememberRow}>
-            <View style={styles.checkboxPlaceholder} />
+            <TouchableOpacity
+              style={[styles.checkboxPlaceholder, rememberMe && { backgroundColor: Colors.primary }]}
+              onPress={() => setRememberMe(!rememberMe)}
+            >
+              {rememberMe && <MaterialIcons name="check" size={16} color={Colors.white} />}
+            </TouchableOpacity>
             <Text style={styles.rememberText}>Remember me</Text>
           </View>
           <TouchableOpacity onPress={() => {}}>
@@ -81,7 +124,7 @@ const styles = StyleSheet.create({
   inputPassword: { flex: 1, paddingVertical: 12, color: Colors.text },
   error: { color: "#E53935", marginBottom: 8 },
   rememberRow: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
-  checkboxPlaceholder: { width: 20, height: 20, borderWidth: 1, borderColor: Colors.secondary, marginRight: 8 },
+  checkboxPlaceholder: { width: 20, height: 20, borderWidth: 1, borderColor: Colors.secondary, marginRight: 8, alignItems: "center", justifyContent: "center" },
   rememberText: { color: Colors.text },
   forgot: { color: Colors.primary, textAlign: "right", marginBottom: 16 },
   loginBtn: { marginVertical: 12 },
