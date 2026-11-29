@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import {
   SafeAreaView,
   View,
@@ -9,8 +9,11 @@ import {
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { Colors } from "../constants/colors";
+import { MedicineContext } from "../context/MedicineContext";
 
-export const DashboardScreen = () => {
+export const DashboardScreen = ({ navigation }) => {
+  const { medicines } = useContext(MedicineContext);
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -20,20 +23,16 @@ export const DashboardScreen = () => {
             <Text style={styles.welcome}>Welcome to MedReminder</Text>
           </View>
           <TouchableOpacity accessibilityLabel="Settings">
-            <MaterialIcons
-              name="settings"
-              size={27}
-              color={Colors.primary}
-            />
+            <MaterialIcons name="settings" size={27} color={Colors.primary} />
           </TouchableOpacity>
         </View>
 
         <View style={styles.summaryCard}>
           <View>
-            <Text style={styles.summaryTitle}>Today's Medicines</Text>
+            <Text style={styles.summaryTitle}>Today&#39;s Medicines</Text>
             <Text style={styles.summarySubtitle}>Stay on track today</Text>
           </View>
-          <Text style={styles.count}>3</Text>
+          <Text style={styles.count}>{medicines.length}</Text>
         </View>
 
         <View style={styles.sectionHeader}>
@@ -41,30 +40,28 @@ export const DashboardScreen = () => {
           <Text style={styles.today}>Today</Text>
         </View>
 
-        <View style={styles.reminderCard}>
-          <View style={styles.medicineIcon}>
-            <MaterialIcons name="medication" size={25} color={Colors.primary} />
+        {medicines.map((medicine) => (
+          <View style={styles.reminderCard} key={medicine.id}>
+            <View style={styles.medicineIcon}>
+              <MaterialIcons
+                name="medication"
+                size={25}
+                color={Colors.primary}
+              />
+            </View>
+            <View style={styles.medicineInfo}>
+              <Text style={styles.medicineName}>{medicine.name}</Text>
+              <Text style={styles.medicineDose}>{medicine.dosage}</Text>
+            </View>
+            <Text style={styles.time}>{medicine.time}</Text>
           </View>
-          <View style={styles.medicineInfo}>
-            <Text style={styles.medicineName}>Aspirin</Text>
-            <Text style={styles.medicineDose}>1 tablet</Text>
-          </View>
-          <Text style={styles.time}>08:00 AM</Text>
-        </View>
+        ))}
 
-        <View style={styles.reminderCard}>
-          <View style={styles.medicineIcon}>
-            <MaterialIcons name="medication" size={25} color={Colors.primary} />
-          </View>
-          <View style={styles.medicineInfo}>
-            <Text style={styles.medicineName}>Metformin</Text>
-            <Text style={styles.medicineDose}>1 tablet</Text>
-          </View>
-          <Text style={styles.time}>12:00 PM</Text>
-        </View>
-
-        <TouchableOpacity style={styles.addButton}>
-          <MaterialIcons name="add" size={23} color="#FFFFFF" />
+        <TouchableOpacity
+          style={styles.addButton}
+          onPress={() => navigation.navigate("AddMedicine")}
+        >
+          <MaterialIcons name="add" size={23} color={Colors.white} />
           <Text style={styles.addButtonText}>Add Medicine</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -73,33 +70,18 @@ export const DashboardScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F7F6FC",
-  },
-  content: {
-    padding: 20,
-    paddingTop: 24,
-    paddingBottom: 40,
-  },
+  container: { flex: 1, backgroundColor: Colors.background },
+  content: { padding: 20, paddingTop: 24, paddingBottom: 40 },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 28,
   },
-  greeting: {
-    fontSize: 23,
-    fontWeight: "700",
-    color: "#24243A",
-  },
-  welcome: {
-    fontSize: 14,
-    color: "#77748A",
-    marginTop: 5,
-  },
+  greeting: { fontSize: 23, fontWeight: "700", color: Colors.text },
+  welcome: { fontSize: 14, color: Colors.secondaryText, marginTop: 5 },
   summaryCard: {
-    backgroundColor: "#7565D9",
+    backgroundColor: Colors.primary,
     borderRadius: 20,
     padding: 22,
     flexDirection: "row",
@@ -107,75 +89,41 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 30,
   },
-  summaryTitle: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  summarySubtitle: {
-    color: "#E9E5FF",
-    fontSize: 13,
-    marginTop: 7,
-  },
-  count: {
-    color: "#FFFFFF",
-    fontSize: 42,
-    fontWeight: "700",
-  },
+  summaryTitle: { color: Colors.white, fontSize: 18, fontWeight: "600" },
+  summarySubtitle: { color: Colors.secondary, fontSize: 13, marginTop: 7 },
+  count: { color: Colors.white, fontSize: 42, fontWeight: "700" },
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 15,
   },
-  sectionTitle: {
-    fontSize: 19,
-    fontWeight: "700",
-    color: "#24243A",
-  },
-  today: {
-    color: "#7565D9",
-    fontWeight: "600",
-  },
+  sectionTitle: { fontSize: 19, fontWeight: "700", color: Colors.text },
+  today: { color: Colors.primary, fontWeight: "600" },
   reminderCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.white,
     borderRadius: 16,
     padding: 16,
     marginBottom: 13,
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#E9E5FF",
+    borderColor: Colors.secondary,
   },
   medicineIcon: {
     height: 46,
     width: 46,
     borderRadius: 14,
-    backgroundColor: "#E9E5FF",
+    backgroundColor: Colors.secondary,
     alignItems: "center",
     justifyContent: "center",
   },
-  medicineInfo: {
-    flex: 1,
-    marginLeft: 13,
-  },
-  medicineName: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#24243A",
-  },
-  medicineDose: {
-    fontSize: 13,
-    color: "#77748A",
-    marginTop: 4,
-  },
-  time: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#7565D9",
-  },
+  medicineInfo: { flex: 1, marginLeft: 13 },
+  medicineName: { fontSize: 16, fontWeight: "600", color: Colors.text },
+  medicineDose: { fontSize: 13, color: Colors.secondaryText, marginTop: 4 },
+  time: { fontSize: 13, fontWeight: "600", color: Colors.primary },
   addButton: {
-    backgroundColor: "#7565D9",
+    backgroundColor: Colors.primary,
     borderRadius: 14,
     padding: 16,
     marginTop: 17,
@@ -184,7 +132,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   addButtonText: {
-    color: "#FFFFFF",
+    color: Colors.white,
     fontSize: 16,
     fontWeight: "600",
     marginLeft: 8,

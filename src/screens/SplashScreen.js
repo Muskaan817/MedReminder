@@ -1,6 +1,6 @@
 // src/screens/SplashScreen.js
 import React, { useEffect } from "react";
-import { View, Text, StyleSheet, Image } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { MaterialIcons } from "@expo/vector-icons";
 
@@ -15,7 +15,7 @@ export const SplashScreen = () => {
       navigation.replace("Landing");
     }, 1500);
     return () => clearTimeout(timer);
-  }, []);
+  }, [navigation]);
 
   return (
     <View style={styles.container}>
