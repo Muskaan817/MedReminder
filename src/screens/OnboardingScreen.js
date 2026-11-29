@@ -32,7 +32,7 @@ export const OnboardingScreen = () => {
     } else {
       await AsyncStorage.setItem("onboardingDone", "true");
       // After onboarding go to Landing (or Login placeholder)
-      navigation.replace("Landing");
+      navigation.replace("Login");
     }
   };
 

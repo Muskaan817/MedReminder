@@ -9,7 +9,8 @@
     "test": "node tests.js",
     "start": "expo start",
     "android": "expo start --android",
-    "ios": "expo start --ios"
+    "ios": "expo start --ios",
+    "lint": "expo lint"
   },
   "keywords": [
     "library",
@@ -37,5 +38,9 @@
     "react-native": "0.88.1",
     "react-native-paper": "^5.15.5",
     "react-native-safe-area-context": "^5.11.1"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4"
   }
 }
