@@ -9,6 +9,7 @@ import { LoginScreen } from "../screens/auth/LoginScreen";
 import { SignupScreen } from "../screens/auth/SignupScreen";
 import { DashboardScreen } from "../screens/DashboardScreen";
 import { AddMedicineScreen } from "../screens/AddMedicineScreen";
+import { EditMedicineScreen } from "../screens/EditMedicineScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -25,6 +26,7 @@ export const AppNavigator = () => (
       <Stack.Screen name="Signup" component={SignupScreen} />
       <Stack.Screen name="Dashboard" component={DashboardScreen} />
       <Stack.Screen name="AddMedicine" component={AddMedicineScreen} />
+      <Stack.Screen name="EditMedicine" component={EditMedicineScreen} />
     </Stack.Navigator>
   </NavigationContainer>
 );

@@ -35,8 +35,16 @@ export const MedicineProvider = ({ children }) => {
     ]);
   };
 
+  const updateMedicine = (id, updated) => {
+    setMedicines(current => current.map(m => (m.id === id ? { ...m, ...updated } : m)));
+  };
+
+  const deleteMedicine = (id) => {
+    setMedicines(current => current.filter(m => m.id !== id));
+  };
+
   return (
-    <MedicineContext.Provider value={{ medicines, addMedicine }}>
+    <MedicineContext.Provider value={{ medicines, addMedicine, updateMedicine, deleteMedicine }}>
       {children}
     </MedicineContext.Provider>
   );

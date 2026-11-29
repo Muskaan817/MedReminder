@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React from "react";
 import {
   SafeAreaView,
   View,
@@ -8,11 +8,12 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
+import { Alert } from "react-native";
 import { Colors } from "../constants/colors";
-import { MedicineContext } from "../context/MedicineContext";
+import { useMedicines } from "../context/MedicineContext";
 
 export const DashboardScreen = ({ navigation }) => {
-  const { medicines } = useContext(MedicineContext);
+  const { medicines, deleteMedicine } = useMedicines();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -53,7 +54,17 @@ export const DashboardScreen = ({ navigation }) => {
               <Text style={styles.medicineName}>{medicine.name}</Text>
               <Text style={styles.medicineDose}>{medicine.dosage}</Text>
             </View>
-            <Text style={styles.time}>{medicine.time}</Text>
+            <View style={styles.timeContainer}>
+              <Text style={styles.time}>{medicine.time}</Text>
+              <View style={styles.iconRow}>
+                <TouchableOpacity onPress={() => navigation.navigate('EditMedicine', { medicineId: medicine.id })} style={styles.iconButton}>
+                  <MaterialIcons name="edit" size={20} color={Colors.primary} />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => Alert.alert('Delete', 'Delete this medicine?', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteMedicine(medicine.id) }])} style={styles.iconButton}>
+                  <MaterialIcons name="delete" size={20} color={Colors.primary} />
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
         ))}
 
@@ -122,6 +133,9 @@ const styles = StyleSheet.create({
   medicineName: { fontSize: 16, fontWeight: "600", color: Colors.text },
   medicineDose: { fontSize: 13, color: Colors.secondaryText, marginTop: 4 },
   time: { fontSize: 13, fontWeight: "600", color: Colors.primary },
+  timeContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  iconRow: { flexDirection: 'row', alignItems: 'center' },
+  iconButton: { marginLeft: 8 },
   addButton: {
     backgroundColor: Colors.primary,
     borderRadius: 14,
