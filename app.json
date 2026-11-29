@@ -1,4 +1,13 @@
 {
-  "name": "mobile_app",
-  "slug": "mobile_app"
+  "expo": {
+    "name": "MedReminder",
+    "slug": "medreminder",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {}
+  }
 }
